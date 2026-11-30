@@ -13,6 +13,8 @@ D6='2026-11-23'  # batch 6 dealers, checked 2026-11-23
 B6={'Hardwood Heaven','Capital Hardwood and Supply','Enndure','Mount Vernon Hardwood','Advantage Lumber','Northshore Woods','Jubilee Specialty Woods'}
 D7='2026-11-24'  # Rare Woods USA, confirmed 2026-11-24
 B7={'Rare Woods USA'}
+D8='2026-11-30'  # batch 8 dealers, checked 2026-11-30
+B8={'Pittsford Lumber','Lakeshore Hardwoods','Bonesteel Mill and Molding','Ocooch Hardwoods','Peach State Lumber Products','Hardwood Lumber Shop','Maryland Select Hardwoods'}
 B4={'Badger Hardwoods of Wisconsin','Bell Forest Products','L.L. Johnson Lumber','Logs to Lumber Co.','Hobby Hardwood Alabama','Groff & Groff Lumber','Irion Lumber Company','Hoosier Hardwood Supply'}
 DATA=[
 # dealer, website, street, city, st, zip, phone, toll_free, fax, email, hours, source, note
@@ -75,11 +77,18 @@ DATA=[
 ('Northshore Woods','https://www.woodsnorthshore.com/','1750 South Lane','Mandeville','LA','70471','985-789-6333 (phone/text)','','','geoff@dihold.com','By appointment','https://www.woodsnorthshore.com/contact','Cash or Venmo. Closed for Thanksgiving until Nov 30, 2026.'),
 ('Jubilee Specialty Woods','https://jubileespecialtywoods.com/','19845 Baldwin Beach Express','Summerdale','AL','36580','251-298-4009','','','sales@jubileespecialtywoods.com','Mon–Sat 9 am–5 pm, Sun closed','https://jubileespecialtywoods.com/contact_us/','Closed Thanksgiving Day, Christmas Eve, Christmas Day, New Year’s Eve and New Year’s Day.'),
 ('Rare Woods USA','https://www.rarewoodsusa.com/','120 Swift River Road','Mexico','ME','04257','207-364-1520','','','info@rarewoodsusa.com','Tue–Fri 8 am–4 pm, Sat 9 am–1 pm, Sun & Mon closed','https://www.rarewoodsusa.com/contact-us/','Also lists a mailing address: PO Box 84, Rumford, ME 04276.'),
+('Pittsford Lumber','https://www.pittsfordlumber.com/Pittsford-Lumber/home-Pittsford-Lumber.html','50 State Street','Pittsford','NY','14534','585-586-1877','','','valerie@frontiernet.net','Mon–Fri 9 am–5 pm; Sat 9 am–1 pm (check around holidays)','https://www.pittsfordlumber.com/Pittsford-Lumber/about-us-pittsford-lumber.html','Site asks customers to call for sales inquiries. Walk-in yard; no mail order.'),
+('Lakeshore Hardwoods','https://www.lakeshorehardwoods.com/','266 Manwaring Road','Pulaski','NY','13142','315-298-6407','','315-298-1100','brian@lakeshorehardwoods.com','Mon–Fri 8 am–4 pm; Sat 9 am–1 pm','https://www.lakeshorehardwoods.com/contact','Second store in the Rochester area: 191 West Main St., Victor, NY 14564, 585-869-5118.'),
+('Bonesteel Mill and Molding','https://bonesteelmillandmolding.com/index.html','','Sellersburg','IN','','812-786-1468','','','rogerbonesteel@bonesteelmillandmolding.com','By appointment; closed Tue and Thu; Mon/Wed/Fri 8:30 am–6 pm, Sat–Sun 8:30 am–4 pm','https://bonesteelmillandmolding.com/pb/wp_453749d1/wp_453749d1.html','No street address posted on the site. Sawmill is in Paris Crossing, IN.'),
+('Ocooch Hardwoods','https://ocoochhardwoods.com/','14860 County Hwy E','Viola','WI','54664','608-466-6470','888-322-2432','','ocoochhardwoods@gmail.com','Mon–Fri 8 am–5 pm CST','https://ocoochhardwoods.com/','Online store ships by UPS.'),
+('Peach State Lumber Products','https://www.peachstatelumber.com/','4000 Moon Station Rd NW','Kennesaw','GA','30144','770-428-3622','','','gchapa@peachstatelumber.com','Mon–Fri 8 am–4:30 pm; Sat 8–11:30 am','https://www.peachstatelumber.com/pricing-info','Retail/contractor sales emails: gchapa@, khogan@, cameron@peachstatelumber.com. Separate wholesale desk.'),
+('Hardwood Lumber Shop','https://www.hardwoodlumbershop.com/','4316 Wallace Rd #110','Lakeland','FL','33812','863-646-8681','','','info@hardwoodlumbershop.com','Tue–Fri 9 am–5 pm; Sat 9 am–2 pm','https://www.hardwoodlumbershop.com/hardwoods','Prices are in-store, not available online.'),
+('Maryland Select Hardwoods','https://maryland-select.com/','7470 Mason Springs Road','La Plata','MD','','301-743-2225','','','dennis.woodruff1@gmail.com','Thu–Sat 9 am–4 pm; Mon–Wed call to set a time','https://maryland-select.com/lumber','Mailing address on the site: PO Box 87, Welcome, MD 20693. Backup phone 301-743-3942.'),
 ]
 assert all(len(r)==13 for r in DATA)
 with open('dealers_contact.csv','w',newline='') as f:
   w=csv.writer(f);w.writerow(COLS)
-  for r in DATA:w.writerow(list(r[:11])+[r[11],D7 if r[0] in B7 else D6 if r[0] in B6 else D5 if r[0] in B5 else D4 if r[0] in B4 else D3 if r[0] in B3 else D,r[12]])
+  for r in DATA:w.writerow(list(r[:11])+[r[11],D8 if r[0] in B8 else D7 if r[0] in B7 else D6 if r[0] in B6 else D5 if r[0] in B5 else D4 if r[0] in B4 else D3 if r[0] in B3 else D,r[12]])
 seed={r['dealer'] for r in csv.DictReader(open('seed.csv'))}
 names={r[0] for r in DATA}
 print('missing from contact data:',sorted(seed-names-{d for d in seed if not d}),'| extra:',sorted(names-seed))
