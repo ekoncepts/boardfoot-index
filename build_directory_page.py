@@ -23,8 +23,8 @@ def nd_index(name,st,city):
       cand=(city_ok, dname(full), full)
       if best is None or cand>best: best=cand
   return best
-_ND_CAT_SLUG={'Retail hardwood dealers':'retail','Wholesalers and distributors':'wholesale','Small businesses and independents':'independent','Hobbyist and woodworking suppliers':'hobbyist','Sawmills':'sawmill'}
-_ND_CAT_ORDER=['Retail hardwood dealers','Wholesalers and distributors','Small businesses and independents','Hobbyist and woodworking suppliers','Sawmills']
+_ND_CAT_SLUG={'Retail hardwood dealers':'retail','Wholesalers and distributors':'wholesale','Small businesses and independents':'independent','Hobbyist and woodworking suppliers':'hobbyist','Sawmills':'sawmill','Portable / Mobile Sawmills':'portable'}
+_ND_CAT_ORDER=['Retail hardwood dealers','Wholesalers and distributors','Small businesses and independents','Hobbyist and woodworking suppliers','Sawmills','Portable / Mobile Sawmills']
 _ND_CC={'United States':'US','Canada':'CA'}
 def nd_sort(d):
   return (0 if d['country']=='United States' else 1, place_name(d['state_prov']), re.sub(r'^the\s+','',d['name'],flags=re.I).lower())
