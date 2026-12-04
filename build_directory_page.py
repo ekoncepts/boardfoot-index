@@ -130,7 +130,7 @@ ndbody=f'''{NDCSS}<h1>North American Hardwood Dealers</h1>
 <div class="box" id="dfilter">
 <input type="search" id="dsearch" placeholder="Search by name, city, or state" autocomplete="off" aria-label="Search dealers by name, city, or state">
 <label for="dcountry"><b>Country:</b></label> <select id="dcountry"><option value="">United States and Canada</option><option value="US">United States ({nd_us})</option><option value="CA">Canada ({nd_ca})</option></select>
-<label for="dstate"><b>State / province:</b></label> <select id="dstate"><option value="">All states and provinces</option>{nd_state_opts}</select>
+<label for="dstate"><b>State / Province:</b></label> <select id="dstate"><option value="">All states and provinces</option>{nd_state_opts}</select>
 <label for="dcat"><b>Type:</b></label> <select id="dcat"><option value="">All types</option>{nd_cat_opts}</select>
 <span id="dcount" aria-live="polite">Showing all {len(ND)} dealers</span>
 </div>
