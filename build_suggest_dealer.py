@@ -23,6 +23,8 @@ SUGGEST_CSS = """
 #suggest-form .row .field{flex:1 1 10rem;margin-bottom:1rem}
 #suggest-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #suggest-form button.bf-btn{padding:.55rem 1.2rem;font-size:1rem;margin:.2rem 0 0}
+#suggest-form button.bf-clear{padding:.55rem 1.2rem;font-size:1rem;margin:.2rem 0 0 .6rem;background:#fff;color:#2b2118;border:1px solid #c9b8a4;border-radius:4px;cursor:pointer}
+#suggest-form button.bf-clear:hover{background:#f5efe6}
 #suggest-msg{margin:.8rem 0 0}
 @media (max-width:640px){
 #suggest-form .row{display:block}
@@ -93,7 +95,7 @@ suggest_body = f"""{SUGGEST_CSS}
 <input id="submitter_email" name="submitter_email" type="email" maxlength="200" autocomplete="email"></div>
 <div class="hp" aria-hidden="true"><label for="fax">Leave this blank</label>
 <input id="fax" name="fax" type="text" tabindex="-1" autocomplete="off"></div>
-<button type="submit" class="bf-btn">Send suggestion</button>
+<button type="submit" class="bf-btn">Send suggestion</button><button type="reset" class="bf-clear" onclick="document.getElementById('suggest-msg').textContent=''">Clear form</button>
 <p id="suggest-msg" role="status"></p>
 </form>
 {SUGGEST_JS}"""
