@@ -511,7 +511,7 @@ about_body=f"""<h1>About BoardFoot Index</h1>
 <h2>Neutrality</h2>
 <p>Some links on this site may earn a commission, and dealers may one day pay for a featured spot. That money will never change a price, a median, a range or the order in which dealers are sorted. Paid placements will be labeled &ldquo;Sponsored.&rdquo; See the <a href="../affiliate-disclosure/">affiliate disclosure</a> for details.</p>
 <h2>Contact</h2>
-<p>Questions, corrections, or removal requests: {CE}. Know a dealer we missed? <a href="../suggest-dealer/">Suggest a dealer</a>. See also the <a href="../privacy/">privacy policy</a>.</p>"""
+<p>Questions, corrections, or removal requests: {CE}. <b>Know a dealer we missed?</b> <a href="../suggest-dealer/">Suggest a dealer</a>. See also the <a href="../privacy/">privacy policy</a>.</p>"""
 priv_body=f"""<h1>Privacy Policy</h1>
 <p><small>Last updated {PRIVACY_UPDATED}.</small></p>
 <p>This page explains what BoardFoot Index collects and who handles it. We keep it simple because the site does very little.</p>
