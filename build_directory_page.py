@@ -124,6 +124,7 @@ country.addEventListener('change',apply);state.addEventListener('change',apply);
 var keys=document.querySelectorAll('#dlegend .dkey');keys.forEach(function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-cat');cat.value=(v&&cat.value===v)?'':v;apply();});});
 inp.addEventListener('input',apply);inp.addEventListener('search',apply);apply();})();'''
 ndbody=f'''{NDCSS}<h1>North American Hardwood Dealers</h1>
+<p>Know a dealer we missed? <a href="../suggest-dealer/">Suggest a dealer</a></p>
 <p>A contact directory of hardwood lumber dealers in the United States and Canada, for anyone buying lumber &mdash; hobbyists, trades, and businesses. {len(ND)} listings ({nd_us} in the United States, {nd_ca} in Canada) are shown here because we verified their contact details on the company&rsquo;s own website. For posted board-foot prices, use <a href="../dealers/">Board-Foot Prices</a>.</p>
 <p>Last reviewed November 2026. We review this list twice a year.</p>
 <p><a href="dealers-directory.csv" download>Download spreadsheet (CSV)</a></p>
@@ -137,7 +138,7 @@ ndbody=f'''{NDCSS}<h1>North American Hardwood Dealers</h1>
 {nd_legend()}
 <p id="dnone" hidden>No dealers match. Try a different spelling, or set the filters to show all dealers.</p>
 <div class="dgrid">{"".join(nd_card(d) for d in ND)}</div>
-<p>Know a dealer we missed, or spot a wrong address or phone number? Contact us: {contact_html()}. Dealers already on the Index have a <b>See prices</b> badge.</p>
+<p>Know a dealer we missed? <a href="../suggest-dealer/">Suggest a dealer</a>. Spot a wrong address or phone number? Contact us: {contact_html()}. Dealers already on the Index have a <b>See prices</b> badge.</p>
 <script>{NDJS}</script>'''
 write('directory',shell("North American Hardwood Dealers | BoardFoot Index",f"Contact information for {len(ND)} website-verified hardwood lumber dealers across the United States and Canada, organized by type and location. Prices are listed on the Board-Foot Prices page.",'directory/',ndbody))
-HOME_NA=f'<p><b>North American Hardwood Dealers:</b> a contact directory of {len(ND)} website-verified hardwood lumber dealers in the United States and Canada, for anyone buying lumber. <a href="directory/">Browse the directory</a></p>'
+HOME_NA=f'<p><b>North American Hardwood Dealers:</b> a contact directory of {len(ND)} website-verified hardwood lumber dealers in the United States and Canada, for anyone buying lumber. <a href="directory/">Browse the directory</a></p>\n<p>Know a dealer we missed? <a href="suggest-dealer/">Suggest a dealer</a></p>'

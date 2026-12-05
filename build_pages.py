@@ -59,7 +59,7 @@ SHIPNOTE='<p><small>Shipping details come from each dealer\'s own site as of the
 # ---- site footer + info pages (About / Privacy / Affiliate disclosure) ----
 CONTACT_EMAIL='boardfootindex@gmail.com'
 UPDATED='October 22, 2026'
-PRIVACY_UPDATED='October 20, 2026'
+PRIVACY_UPDATED='December 5, 2026'
 # ---- analytics (GoatCounter: cookieless, aggregate counts only) ----
 ANALYTICS_SNIPPET='<script data-goatcounter="https://boardfootindex.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
 def add_analytics(page):
@@ -86,7 +86,7 @@ TOP_JS=('<script>(function(){var b=document.getElementById("totop-float"),f=docu
   'b.classList.toggle("on",y>600&&!fv&&(!(sm&&sm.matches)||upw))}'
   'window.addEventListener("scroll",chk,{passive:true});window.addEventListener("resize",chk);chk()})();</script>')
 def footer(pre):
-  return (f'<footer id="sitefooter" style="margin-top:2rem;padding-top:1rem;border-top:1px solid #e5d8c7;font-size:.85rem"><p style="margin:0 0 .6rem"><a href="#top" class="totop" aria-label="Back to top of page">&uarr; Back to top</a></p><a href="{pre}about/">About</a> · <a href="{pre}privacy/">Privacy</a> · <a href="{pre}affiliate-disclosure/">Affiliate disclosure</a></footer>'
+  return (f'<footer id="sitefooter" style="margin-top:2rem;padding-top:1rem;border-top:1px solid #e5d8c7;font-size:.85rem"><p style="margin:0 0 .6rem"><a href="#top" class="totop" aria-label="Back to top of page">&uarr; Back to top</a></p><a href="{pre}about/">About</a> · <a href="{pre}privacy/">Privacy</a> · <a href="{pre}affiliate-disclosure/">Affiliate disclosure</a> · <a href="{pre}suggest-dealer/">Suggest a dealer</a></footer>'
           f'{TOP_CSS}<button type="button" id="totop-float" aria-label="Back to top" title="Back to top"><span aria-hidden="true">&uarr;</span></button>{TOP_JS}')
 def contact_html():
   if CONTACT_EMAIL: return f'<a href="mailto:{html.escape(CONTACT_EMAIL)}">{html.escape(CONTACT_EMAIL)}</a>'
@@ -511,7 +511,7 @@ about_body=f"""<h1>About BoardFoot Index</h1>
 <h2>Neutrality</h2>
 <p>Some links on this site may earn a commission, and dealers may one day pay for a featured spot. That money will never change a price, a median, a range or the order in which dealers are sorted. Paid placements will be labeled &ldquo;Sponsored.&rdquo; See the <a href="../affiliate-disclosure/">affiliate disclosure</a> for details.</p>
 <h2>Contact</h2>
-<p>Questions, corrections, or removal requests: {CE}. See also the <a href="../privacy/">privacy policy</a>.</p>"""
+<p>Questions, corrections, or removal requests: {CE}. Know a dealer we missed? <a href="../suggest-dealer/">Suggest a dealer</a>. See also the <a href="../privacy/">privacy policy</a>.</p>"""
 priv_body=f"""<h1>Privacy Policy</h1>
 <p><small>Last updated {PRIVACY_UPDATED}.</small></p>
 <p>This page explains what BoardFoot Index collects and who handles it. We keep it simple because the site does very little.</p>
@@ -523,16 +523,19 @@ priv_body=f"""<h1>Privacy Policy</h1>
 <p>We use GoatCounter to count visits to this site anonymously. It uses no cookies, does not track you across other websites, and collects no personal information. Only aggregate counts, such as page views and which sites people came from, are kept. You can read <a href="https://www.goatcounter.com/help/privacy" rel="nofollow noopener">GoatCounter's privacy policy</a>.</p>
 <h2>Price reports</h2>
 <p>If you use the &ldquo;Report a price&rdquo; form, the details you type (species, thickness, surfacing, price per board foot, dealer, city, state and an optional link) are sent to a Google Apps Script run by the site owner and saved in a private Google Sheet, along with the date and time you sent it. The form does not ask for your name or email address, so please do not put personal details in the fields. Reports are reviewed before any appear on the site, and a published report shows the price, dealer and location, not who sent it. Google processes this data under its own <a href="https://policies.google.com/privacy" rel="nofollow noopener">privacy policy</a>.</p>
+<h2>Dealer suggestions</h2>
+<p>If you use the <a href="../suggest-dealer/">Suggest a Dealer</a> form, the details you type (dealer name, and optionally a website, city and state or province, a note, and an email address) are sent to us at {CE} so we can review the dealer for the directory. We use your email only to follow up about that suggestion, and only if you provided it. The form opens a pre-filled message in your own email app; we receive only what you choose to send. Google processes this data under its own <a href="https://policies.google.com/privacy" rel="nofollow noopener">privacy policy</a> if you send the message with Gmail or another Google service.</p>
 <h2>Newsletter</h2>
 <p>If you subscribe to the Lumber Price Report, the email address you enter is collected and stored by Kit (formerly ConvertKit), our email service provider, under <a href="https://kit.com/privacy" rel="nofollow noopener">Kit's privacy policy</a>. We use it only to send the newsletter. Every email has an unsubscribe link, and you can unsubscribe at any time.</p>
 <h2>What we do not do</h2>
-<ul><li>We do not sell your data or share it for advertising.</li><li>We do not use your email address for anything except the newsletter you signed up for.</li></ul>
+<ul><li>We do not sell your data or share it for advertising.</li><li>We do not use your email address for anything except the newsletter you signed up for, or to follow up on a dealer suggestion if you included your email.</li></ul>
 <h2>Links to other sites</h2>
 <p>Prices link to dealer websites we do not control. Some links may be affiliate links (see the <a href="../affiliate-disclosure/">affiliate disclosure</a>). Each dealer's site has its own privacy practices. If you click an affiliate link, the dealer and its affiliate-tracking service may set cookies on their own site so that a purchase can be credited to us; we do not receive your personal information from them.</p>
 <h2>Requesting access or removal</h2>
 <ul>
 <li><b>Newsletter:</b> use the unsubscribe link in any email to be removed from the list. To have your address deleted completely, contact us.</li>
 <li><b>Price reports:</b> because the form does not collect your identity, we may not be able to tell which report is yours. Tell us the details of the report (species, price, dealer, approximate date) and we will delete it or remove it from the site.</li>
+<li><b>Dealer suggestions:</b> contact us and we will delete the suggestion and any email address you included with it.</li>
 <li><b>Anything else:</b> contact us and we will respond and act on reasonable requests.</li>
 </ul>
 <p>Contact: {CE}</p>
@@ -560,8 +563,9 @@ disc_body=f"""<h1>Affiliate Disclosure</h1>
 <h2>Questions</h2>
 <p>See the <a href="../about/">About page</a> and <a href="../privacy/">privacy policy</a>, or contact us: {CE}</p>"""
 write('about',info_page('About BoardFoot Index | Who runs it and where the prices come from','BoardFoot Index is a free hardwood lumber price tracker run by Harry, a woodworking hobbyist. Learn where prices come from and how we stay neutral.','about/',about_body))
-write('privacy',info_page('Privacy Policy | BoardFoot Index','What BoardFoot Index collects: price reports and newsletter signups, who handles them, and how to ask for removal.','privacy/',priv_body))
+write('privacy',info_page('Privacy Policy | BoardFoot Index','What BoardFoot Index collects: price reports, dealer suggestions and newsletter signups, who handles them, and how to ask for removal.','privacy/',priv_body))
 write('affiliate-disclosure',info_page('Affiliate Disclosure | BoardFoot Index','Some links on BoardFoot Index may be affiliate links. Commissions never change prices, medians or sort order, and paid placements are labeled Sponsored.','affiliate-disclosure/',disc_body))
+exec(open("build_suggest_dealer.py", encoding="utf-8").read())
 
 
 def added_on(dn):
