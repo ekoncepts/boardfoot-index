@@ -14,6 +14,8 @@ B6={'Hardwood Heaven','Capital Hardwood and Supply','Enndure','Mount Vernon Hard
 D7='2026-11-24'  # Rare Woods USA, confirmed 2026-11-24
 B7={'Rare Woods USA'}
 D8='2026-11-30'  # batch 8 dealers, checked 2026-11-30
+D9='2026-12-07'  # batch 9 dealers, checked 2026-12-07
+B9={'Exotic Woods','Alderfer Lumber','McKinney Hardwood Lumber','Forged of Wood and Stone','The Wood Vault (KJP Select Hardwoods)','Kluttz Lumber Company','Ghent Wood Products'}
 B8={'Pittsford Lumber','Lakeshore Hardwoods','Bonesteel Mill and Molding','Ocooch Hardwoods','Peach State Lumber Products','Hardwood Lumber Shop','Maryland Select Hardwoods'}
 B4={'Badger Hardwoods of Wisconsin','Bell Forest Products','L.L. Johnson Lumber','Logs to Lumber Co.','Hobby Hardwood Alabama','Groff & Groff Lumber','Irion Lumber Company','Hoosier Hardwood Supply'}
 DATA=[
@@ -84,11 +86,18 @@ DATA=[
 ('Peach State Lumber Products','https://www.peachstatelumber.com/','4000 Moon Station Rd NW','Kennesaw','GA','30144','770-428-3622','','','gchapa@peachstatelumber.com','Mon–Fri 8 am–4:30 pm; Sat 8–11:30 am','https://www.peachstatelumber.com/pricing-info','Retail/contractor sales emails: gchapa@, khogan@, cameron@peachstatelumber.com. Separate wholesale desk.'),
 ('Hardwood Lumber Shop','https://www.hardwoodlumbershop.com/','4316 Wallace Rd #110','Lakeland','FL','33812','863-646-8681','','','info@hardwoodlumbershop.com','Tue–Fri 9 am–5 pm; Sat 9 am–2 pm','https://www.hardwoodlumbershop.com/hardwoods','Prices are in-store, not available online.'),
 ('Maryland Select Hardwoods','https://maryland-select.com/','7470 Mason Springs Road','La Plata','MD','','301-743-2225','','','dennis.woodruff1@gmail.com','Thu–Sat 9 am–4 pm; Mon–Wed call to set a time','https://maryland-select.com/lumber','Mailing address on the site: PO Box 87, Welcome, MD 20693. Backup phone 301-743-3942.'),
+('Exotic Woods','https://exotic-woods.com/','5229 Harvester Road','Burlington','ON','L7L 5L4','905-335-8066','','905-335-7080','info@exotic-woods.com','Mon–Fri 8 am–5 pm; Sat 8 am–3 pm','https://exotic-woods.com/contact/','Prices posted in Canadian dollars; call or email to confirm stock.'),
+('Alderfer Lumber','https://alderferlumber.com/','5532 Flint Valley Road','Mt Pleasant Mills','PA','17853','570-539-2063','','','sales@alderferlumber.com','Mon–Fri 7 am–4 pm','https://alderferlumber.com/pages/price-list',''),
+('McKinney Hardwood Lumber','https://www.mckinneyhardwoodlumber.com/','13985 Red Wood Circle South','McKinney','TX','75071','972-658-2130','','','sales@mckinneyhardwoods.com','Walk-in sales by appointment only','https://www.mckinneyhardwoodlumber.com/','Call or email before visiting.'),
+('Forged of Wood and Stone','https://www.forgedofwood.com/','894 Knox Road 800 North','Gilson','IL','61436','309-875-3636','','','ty@forgedofwood.com','Fri 8 am–5 pm; Sat 8 am–3 pm; Mon–Thu by appointment','https://www.forgedofwood.com/hardwood-lumber-price-list','Call or text ahead to confirm stock.'),
+('The Wood Vault (KJP Select Hardwoods)','https://woodvault.com/','145 Bentley Ave, Unit 3','Ottawa','ON','K2E 6T7','613-225-6926','','','info@woodvault.com','','https://woodvault.com/pages/store-info','Online store of KJP Select Hardwoods (Nepean/Ottawa); prices in Canadian dollars.'),
+('Kluttz Lumber Company','https://www.kluttzlumber.com/','975 Davidson Drive NW','Concord','NC','28025','704-786-5189','','','charlesk@kluttzlumber.com','Mon–Thu 7:30 am–5 pm; Fri 7:30 am–4 pm; Sat 8 am–2 pm','https://www.kluttzlumber.com/','Also 704-784-8625.'),
+('Ghent Wood Products','https://ghentwoodproducts.com/','1262 Route 66','Ghent','NY','12075','518-828-5684','','518-828-2597','ghent@ghentwoodproducts.com','Mon–Fri 7 am–4:30 pm; Sat 8 am–12 pm','https://ghentwoodproducts.com/price-list',''),
 ]
 assert all(len(r)==13 for r in DATA)
 with open('dealers_contact.csv','w',newline='') as f:
   w=csv.writer(f);w.writerow(COLS)
-  for r in DATA:w.writerow(list(r[:11])+[r[11],D8 if r[0] in B8 else D7 if r[0] in B7 else D6 if r[0] in B6 else D5 if r[0] in B5 else D4 if r[0] in B4 else D3 if r[0] in B3 else D,r[12]])
+  for r in DATA:w.writerow(list(r[:11])+[r[11],D9 if r[0] in B9 else D8 if r[0] in B8 else D7 if r[0] in B7 else D6 if r[0] in B6 else D5 if r[0] in B5 else D4 if r[0] in B4 else D3 if r[0] in B3 else D,r[12]])
 seed={r['dealer'] for r in csv.DictReader(open('seed.csv'))}
 names={r[0] for r in DATA}
 print('missing from contact data:',sorted(seed-names-{d for d in seed if not d}),'| extra:',sorted(names-seed))
