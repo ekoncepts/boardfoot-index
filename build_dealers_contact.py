@@ -14,6 +14,8 @@ B6={'Hardwood Heaven','Capital Hardwood and Supply','Enndure','Mount Vernon Hard
 D7='2026-11-24'  # Rare Woods USA, confirmed 2026-11-24
 B7={'Rare Woods USA'}
 D8='2026-11-30'  # batch 8 dealers, checked 2026-11-30
+D10='2026-12-14'  # batch 10 dealers, checked 2026-12-14
+B10={'Freestate Timbers','Carolina Urban Lumber','Valley Hardwood Supply','Fish Brothers Board Company','Helena Hardwoods',"Joe's Hardwood Company",'Stoney Brooke Sawyers'}
 D9='2026-12-07'  # batch 9 dealers, checked 2026-12-07
 B9={'Exotic Woods','Alderfer Lumber','McKinney Hardwood Lumber','Forged of Wood and Stone','The Wood Vault (KJP Select Hardwoods)','Kluttz Lumber Company','Ghent Wood Products'}
 B8={'Pittsford Lumber','Lakeshore Hardwoods','Bonesteel Mill and Molding','Ocooch Hardwoods','Peach State Lumber Products','Hardwood Lumber Shop','Maryland Select Hardwoods'}
@@ -93,11 +95,18 @@ DATA=[
 ('The Wood Vault (KJP Select Hardwoods)','https://woodvault.com/','145 Bentley Ave, Unit 3','Ottawa','ON','K2E 6T7','613-225-6926','','','info@woodvault.com','','https://woodvault.com/pages/store-info','Online store of KJP Select Hardwoods (Nepean/Ottawa); prices in Canadian dollars.'),
 ('Kluttz Lumber Company','https://www.kluttzlumber.com/','975 Davidson Drive NW','Concord','NC','28025','704-786-5189','','','charlesk@kluttzlumber.com','Mon–Thu 7:30 am–5 pm; Fri 7:30 am–4 pm; Sat 8 am–2 pm','https://www.kluttzlumber.com/','Also 704-784-8625.'),
 ('Ghent Wood Products','https://ghentwoodproducts.com/','1262 Route 66','Ghent','NY','12075','518-828-5684','','518-828-2597','ghent@ghentwoodproducts.com','Mon–Fri 7 am–4:30 pm; Sat 8 am–12 pm','https://ghentwoodproducts.com/price-list',''),
+('Freestate Timbers','https://www.freestatetimbers.com/','9572 Deereco Rd','Timonium','MD','21093','410-561-9444','','','Josh@FreeStateTimbers.com','','https://www.freestatetimbers.com/','Walk-in only; the store catalog has no online sales.'),
+('Carolina Urban Lumber','https://carolinaurbanlumber.com/','10412 Rodney Street','Pineville','NC','28134','704-889-0380','','','contact@carolinaurbanlumber.com','Mon–Fri 8 am–3 pm; Sat by appointment','https://carolinaurbanlumber.com/','Price list effective December 2026.'),
+('Valley Hardwood Supply','https://valleyhardwoodsupply.com/','900 Center Ave W','Dilworth','MN','56529','218-233-8020','','','','Mon–Fri 8 am–5 pm; Sat 8 am–noon','https://valleyhardwoodsupply.com/','Contact form only (no email published).'),
+('Fish Brothers Board Company','https://www.fishbrothersboardco.com/','8206 E 41st St','Tulsa','OK','74145','918-928-9792','','','info@fishbrothersboardco.com','Tue–Fri 9 am–6 pm; Sat 9 am–1 pm; Mon by appointment','https://www.fishbrothersboardco.com/pages/contact',''),
+('Helena Hardwoods','https://www.helenahardwoods.com/','3290 Centennial Dr','Helena','MT','59601','406-495-1066','','','helenahardwoods@gmail.com','Mon–Fri 9 am–5:30 pm','https://www.helenahardwoods.com/contact',''),
+("Joe's Hardwood Company",'https://www.joeshardwoodcompany.com/','5333 New Hill Holleman Rd','New Hill','NC','27540','919-747-1012','','','','Mon–Fri by appointment; Sat 10 am–12 pm (call ahead)','https://www.joeshardwoodcompany.com/prices','Second phone for Saturday: 805-340-6866.'),
+('Stoney Brooke Sawyers','https://www.stoneybrookesawyers.com/','230 Heath Rd','Center Conway','NH','03813','603-323-6065','','','Matt@stoneybrookesawyers.com','Winter hours Thu–Fri 9 am–2 pm; Sat 9 am–12 pm; or by appointment','https://www.stoneybrookesawyers.com/','Text line 603-452-4038.'),
 ]
 assert all(len(r)==13 for r in DATA)
 with open('dealers_contact.csv','w',newline='') as f:
   w=csv.writer(f);w.writerow(COLS)
-  for r in DATA:w.writerow(list(r[:11])+[r[11],D9 if r[0] in B9 else D8 if r[0] in B8 else D7 if r[0] in B7 else D6 if r[0] in B6 else D5 if r[0] in B5 else D4 if r[0] in B4 else D3 if r[0] in B3 else D,r[12]])
+  for r in DATA:w.writerow(list(r[:11])+[r[11],D10 if r[0] in B10 else D9 if r[0] in B9 else D8 if r[0] in B8 else D7 if r[0] in B7 else D6 if r[0] in B6 else D5 if r[0] in B5 else D4 if r[0] in B4 else D3 if r[0] in B3 else D,r[12]])
 seed={r['dealer'] for r in csv.DictReader(open('seed.csv'))}
 names={r[0] for r in DATA}
 print('missing from contact data:',sorted(seed-names-{d for d in seed if not d}),'| extra:',sorted(names-seed))
