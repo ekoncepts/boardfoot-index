@@ -136,7 +136,26 @@ state_counts=collections.Counter(r['state'] for r in rows)
 pub_states=sorted([s for s,c in state_counts.items() if c>=MIN_STATE and s in STATE_NAMES],key=lambda s:STATE_NAMES[s])
 skipped_states=sorted([(s,c) for s,c in state_counts.items() if c<MIN_STATE or s not in STATE_NAMES])
 def sslug(s):return STATE_NAMES[s].lower().replace(' ','-')+'-hardwood-lumber-prices'
-state_links=lambda pre,ex=None:' · '.join(f'<a href="{pre}{sslug(s)}/">{STATE_NAMES[s]}</a>' for s in pub_states if s!=ex)
+from datetime import date as _date, timedelta as _td
+NEW_STATE_DAYS=14
+def _is_new_state(st):
+  ds=[dealers.get(r['dealer'],{}) for r in rows if r['state']==st]
+  if not ds: return False
+  dates=[]
+  for d in ds:
+    a=(d.get('date_added') or '').strip()
+    if not a: return False
+    try: dates.append(_date.fromisoformat(a))
+    except ValueError: return False
+  return (_date.today()-min(dates))<_td(days=NEW_STATE_DAYS)
+new_states={s for s in pub_states if _is_new_state(s)}
+NEW_STAR='<span style="color:#c62828;font-size:.75em;vertical-align:super;line-height:0;margin-left:1px" title="Newly added state">★</span>'
+def state_links(pre,ex=None):
+  shown=[s for s in pub_states if s!=ex]
+  out=' · '.join(f'<a href="{pre}{sslug(s)}/">{STATE_NAMES[s]}</a>'+(NEW_STAR if s in new_states else '') for s in shown)
+  if any(s in new_states for s in shown):
+    out+=' <span style="font-size:.85em;color:#666">(<span style="color:#c62828">★</span> newly added)</span>'
+  return out
 species=sorted({r['species'] for r in rows})
 # ---- shared number formatting: every page (and the calculator) rounds medians/prices through fmt2, so they always agree ----
 def fmt2(x):return f"{x:.2f}"
