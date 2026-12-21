@@ -103,10 +103,21 @@ DATA=[
 ("Joe's Hardwood Company",'https://www.joeshardwoodcompany.com/','5333 New Hill Holleman Rd','New Hill','NC','27540','919-747-1012','','','','Mon–Fri by appointment; Sat 10 am–12 pm (call ahead)','https://www.joeshardwoodcompany.com/prices','Second phone for Saturday: 805-340-6866.'),
 ('Stoney Brooke Sawyers','https://www.stoneybrookesawyers.com/','230 Heath Rd','Center Conway','NH','03813','603-323-6065','','','Matt@stoneybrookesawyers.com','Winter hours Thu–Fri 9 am–2 pm; Sat 9 am–12 pm; or by appointment','https://www.stoneybrookesawyers.com/','Text line 603-452-4038.'),
 ]
+B11={'Lumber and Craft','Dogwood Sawmill',"Gordon's Mill",'Memphis Wood Company','Siwek Lumber & Millwork','Great Spirit Hardwoods','AMC Hardwoods'}
+D11='2026-12-21'  # batch 11 dealers, checked 2026-12-21
+DATA += [
+('Lumber and Craft','https://www.lumberandcraft.com/','609 W Walnut St','Johnson City','TN','37604','423-557-5043','','','info@lumberandcraft.com','Appointments only: Mon 8 am-4 pm; Tue-Fri 10 am-3 pm; closed Sun','https://www.lumberandcraft.com/','Online shop prices are call to order.'),
+('Dogwood Sawmill','https://www.dogwoodsawmill.com/','402 Heavy Traffic Way','Tulsa','OK','74127','918-859-8402','','','','Mon-Fri 8 am-4 pm by appointment; Sat 9 am-4 pm','https://www.dogwoodsawmill.com/inventory','No public email on the site.'),
+("Gordon's Mill",'https://gordonsmill.com/','','Delia','KS','','785-554-2918','','','gordonsmill@yahoo.com','Lumber store by appointment only','https://gordonsmill.com/contact/',''),
+('Memphis Wood Company','https://memphiswoodcompany.com/','','Arlington','TN','','901-878-9090','','','MemphisWoodCo@gmail.com','All lumber sales by appointment; call or text to schedule','https://memphiswoodcompany.com/contact','Formerly Memphis Woodcraft.'),
+('Siwek Lumber & Millwork','https://siweklumber.com/','2536 Marshall St NE','Minneapolis','MN','55418','612-781-3333','','','','Mon-Fri 7 am-5 pm; Sat 8 am-4 pm; closed Sun','https://siweklumber.com/hardwood-finish-lumber/',''),
+('Great Spirit Hardwoods','https://greatspirithardwoods.com/','11 Jackson Street','East Dundee','IL','60118','224-484-8323','','','sales@greatspirithardwoods.com','Mon-Fri 8 am-6 pm; Sat 9 am-4 pm','https://greatspirithardwoods.com/solid-hardwoods.php',''),
+('AMC Hardwoods','https://www.amchardwoods.com/','501 Market St','Marcus Hook','PA','19061','610-797-3100','','','info@amchardwoods.com','Mon-Fri 8:00 am-4:30 pm; closed Sat-Sun','https://www.amchardwoods.com/pages/contact-us','Retail outlet of Alan McIlvain Company; lumber sold in 100 BF packs.'),
+]
 assert all(len(r)==13 for r in DATA)
 with open('dealers_contact.csv','w',newline='') as f:
   w=csv.writer(f);w.writerow(COLS)
-  for r in DATA:w.writerow(list(r[:11])+[r[11],D10 if r[0] in B10 else D9 if r[0] in B9 else D8 if r[0] in B8 else D7 if r[0] in B7 else D6 if r[0] in B6 else D5 if r[0] in B5 else D4 if r[0] in B4 else D3 if r[0] in B3 else D,r[12]])
+  for r in DATA:w.writerow(list(r[:11])+[r[11],D11 if r[0] in B11 else D10 if r[0] in B10 else D9 if r[0] in B9 else D8 if r[0] in B8 else D7 if r[0] in B7 else D6 if r[0] in B6 else D5 if r[0] in B5 else D4 if r[0] in B4 else D3 if r[0] in B3 else D,r[12]])
 seed={r['dealer'] for r in csv.DictReader(open('seed.csv'))}
 names={r[0] for r in DATA}
 print('missing from contact data:',sorted(seed-names-{d for d in seed if not d}),'| extra:',sorted(names-seed))
