@@ -679,11 +679,8 @@ open('robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.x
 nav='<!--SPECIES-->'+'<p><b>Prices by species:</b> '+' · '.join(f'<a href="{slug(s)}-price-per-board-foot/">{s}</a>' for s in species)+'</p><p><b>Prices by state:</b> '+state_links('')+'</p><p><b>Free tools:</b> <a href="board-foot-calculator/">Board foot calculator</a> · <a href="find-wood/">Find this wood (which dealers carry it near you)</a></p>'+HOME_DD+HOME_NA+'<!--/SPECIES-->'
 idx=re.sub(r'<!--SPECIES-->.*?<!--/SPECIES-->','',idx,flags=re.S).replace('<p id="summary"',nav+'<p id="summary"',1)
 pd=sorted({r['dealer'] for r in rows}); 
-# ---- home page "New" filter options (the <select id="newf"> sits next to Ships; its filtering uses dealers.csv date_added in the page script) ----
+# Home page intentionally has no New filter (Harry, 2026-12-24).
 idx=re.sub(r'\n?<!--NEWF-->.*?<!--/NEWF-->\n*','',idx,flags=re.S)
-_ship_end='<option value="pickup">Pickup only</option></select></label>'
-assert idx.count(_ship_end)==1,'index.html: Ships filter not found for New filter'
-idx=idx.replace(_ship_end,_ship_end+'\n<!--NEWF--><label>New <select id="newf" title="Show only dealers added on or after a date"><option value="">All</option>'+NEW_OPTS+'</select></label><!--/NEWF-->\n',1)
 blk=f'<!--DEALERS--><details class="box" style="margin:1.2rem 0"><summary style="cursor:pointer;font-weight:700;font-size:1.1rem;color:#7a4a1e">Do these dealers ship? (all {len(pd)} dealers)</summary>'+ship_info_table(pd,'')+SHIPNOTE+'</details><!--/DEALERS-->'
 idx=re.sub(r'<!--DEALERS-->.*?<!--/DEALERS-->',lambda m:blk,idx,flags=re.S)
 idx=re.sub(r'<!--FOOTER-->.*?<!--/FOOTER-->','',idx,flags=re.S).replace('</body>','<!--FOOTER-->'+footer('')+'<!--/FOOTER--></body>')

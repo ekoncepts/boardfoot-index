@@ -2,6 +2,32 @@
 # (shares that file's globals: csv, re, dealers, dname, place_name, tel, e,
 #  quote_plus, DCSS, contact_html, write, shell).
 ND=list(csv.DictReader(open('directory/dealers-directory.csv')))
+# First date each directory listing appeared in git history. The Nov 20, 2026 launch listings are the original set and never count as new.
+import subprocess, io
+def _nd_key(d):
+  return ((d.get('name') or '').strip().lower(), (d.get('city') or '').strip().lower(), (d.get('state_prov') or '').strip().lower())
+_ND_FIRST={}
+try:
+  _hist=subprocess.check_output(['git','log','--reverse','--format=%h %ad','--date=short','--','directory/dealers-directory.csv'], text=True).strip().splitlines()
+except Exception:
+  _hist=[]
+for _line in _hist:
+  _h,_dt=_line.split()
+  try:
+    _raw=subprocess.check_output(['git','show',f'{_h}:directory/dealers-directory.csv'], text=True)
+  except Exception:
+    continue
+  for _r in csv.DictReader(io.StringIO(_raw)):
+    _k=_nd_key(_r)
+    if _k not in _ND_FIRST: _ND_FIRST[_k]=_dt
+def nd_added(d):
+  a=_ND_FIRST.get(_nd_key(d),'')
+  return '' if (not a or a<='2026-11-20') else a
+_ND_DATES=sorted({nd_added(d) for d in ND if nd_added(d)}, reverse=True)
+_ND_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+def _nd_new_label(a):
+  y,m,dd=a.split('-'); return f'Added since {_ND_MON[int(m)-1]} {int(dd)}, {y}'
+ND_NEW_OPTS=''.join(f'<option value="{e(a)}">{_nd_new_label(a)}</option>' for a in _ND_DATES)
 _ND_STOP={'lumber','hardwood','hardwoods','wood','woods','products','sawmill','mill','millworks','fine','group','supply'}
 def _nd_tok(n):
   n=re.sub(r'\s*\((affiliate|FAS grade|[^)]*BF tier)\)$','',n,flags=re.I)
@@ -75,7 +101,7 @@ def nd_card(d):
   src_html=(f'From the <a href="{e(src)}" rel="nofollow noopener">dealer&rsquo;s website</a>, checked {e(d["checked_date"])}.' if src
             else f'From the dealer&rsquo;s website, checked {e(d["checked_date"])}.')
   other=(f'<p class="d-note">{e(d["other"])}</p>' if d.get('other') else '')
-  return (f'<div class="dcard" data-c="{cc}" data-s="{e(st)}" data-cat="{slug}" data-q="{e(" ".join(qparts).lower())}">'
+  return (f'<div class="dcard" data-c="{cc}" data-s="{e(st)}" data-cat="{slug}" data-q="{e(" ".join(qparts).lower())}" data-added="{e(nd_added(d))}">'
           f'<h3>'+nd_icon(slug,cat)+(f'<a href="{e(site)}" rel="{site_rel}">{e(d["name"])}</a>' if site else e(d['name']))+badges+'</h3>'
           f'<p class="d-loc">{e(d["city"])}, {e(pl)} · {e(cat)}</p>'
           f'<p class="d-addr">{addr}</p>'
@@ -103,23 +129,25 @@ def nd_legend():
     items+=f'<button type="button" class="dkey" data-cat="{sl}" aria-pressed="false" title="Show only: {e(c)}">{nd_icon(sl,c)}<span class="dkname">{e(c)}</span><span class="dkn">{n}</span></button>'
   return f'<div id="dlegend" role="group" aria-label="Dealer type key. Select a type to filter the list."><p class="dkhead"><b>Key:</b> select a type to filter <small>(select it again to show all)</small></p><div class="dkeys">{items}</div></div>'
 NDCSS=DCSS+'''<style>.cico{color:var(--fg,#fff);display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:var(--bg);margin-right:.45em;vertical-align:middle;flex:none;box-shadow:0 1px 0 rgba(43,33,24,.18);cursor:help}.cico svg{display:block}#dlegend{background:#fdf6ea;border:1px solid #e5d8c7;border-radius:8px;padding:.6rem .8rem;margin:.8rem 0}#dlegend .dkhead{margin:0 0 .45rem;color:#2b2118;font-size:.9rem}.dkeys{display:flex;flex-wrap:wrap;gap:.45rem}.dkey{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.88rem;color:#2b2118;background:#fff;border:1px solid #c9b59c;border-radius:999px;padding:.25rem .65rem .25rem .3rem;cursor:pointer;line-height:1.2}.dkey[data-cat=""]{padding-left:.7rem}.dkey .cico{margin:0;cursor:pointer}.dkey:hover{border-color:#7a4a1e;background:#faf1e3}.dkey:focus-visible{outline:2px solid #7a4a1e;outline-offset:2px}.dkey[aria-pressed="true"]{background:#7a4a1e;border-color:#7a4a1e;color:#fff;font-weight:700}.dkn{font-size:.78rem;font-weight:700;background:#eee8df;color:#5b4a3a;border-radius:999px;padding:.05em .5em}.dkey[aria-pressed="true"] .cico{box-shadow:0 0 0 2px #fdf6ea}.dkey[aria-pressed="true"] .dkn{background:#fdf6ea;color:#7a4a1e}@media (max-width:640px){.dkey{font-size:.82rem}}</style><style>#dfilter{row-gap:.55rem}.dcard h3 a.d-prices{display:inline-block;font-size:.75rem;font-weight:700;background:#7a4a1e;color:#fff;border-radius:3px;padding:.18em .5em;margin-left:.4em;text-decoration:none;vertical-align:middle;white-space:nowrap}.dcard h3 a.d-prices:hover,.dcard h3 a.d-prices:focus{color:#fff;text-decoration:underline}.d-trade{display:inline-block;font-size:.75rem;font-weight:600;background:#eee8df;color:#5b4a3a;border:1px solid #c9b59c;border-radius:3px;padding:.15em .45em;margin-left:.35em;vertical-align:middle;white-space:nowrap}#dfilter select{max-width:100%}@media (max-width:640px){#dfilter label,#dfilter select{flex-basis:100%}}</style>'''
-NDJS='''(function(){var country=document.getElementById('dcountry'),state=document.getElementById('dstate'),cat=document.getElementById('dcat'),inp=document.getElementById('dsearch'),cards=document.querySelectorAll('.dcard'),cnt=document.getElementById('dcount'),none=document.getElementById('dnone'),tot=cards.length;
+NDJS='''(function(){var nw=document.getElementById('dnew'),country=document.getElementById('dcountry'),state=document.getElementById('dstate'),cat=document.getElementById('dcat'),inp=document.getElementById('dsearch'),cards=document.querySelectorAll('.dcard'),cnt=document.getElementById('dcount'),none=document.getElementById('dnone'),tot=cards.length;
 function stateLabel(){var o=state.options[state.selectedIndex];return o&&o.value?o.text.replace(/ \\(\\d+\\)$/,''):'';}
-function apply(){var c=country.value,s=state.value,k=cat.value,t=inp.value.trim().toLowerCase(),w=t?t.split(/\\s+/):[],n=0;
+function apply(){var c=country.value,s=state.value,k=cat.value,nv=nw?nw.value:'',t=inp.value.trim().toLowerCase(),w=t?t.split(/\\s+/):[],n=0;
 Array.prototype.forEach.call(state.options,function(o){if(!o.value)return;var cc=o.getAttribute('data-c');o.hidden=!!(c&&cc&&cc!==c);});
 if(s&&state.selectedOptions[0]&&state.selectedOptions[0].hidden){state.value='';s='';}
-cards.forEach(function(card){var q=' '+(card.getAttribute('data-q')||'');var on=(!c||card.getAttribute('data-c')===c)&&(!s||card.getAttribute('data-s')===s)&&(!k||card.getAttribute('data-cat')===k)&&w.every(function(x){return q.indexOf(' '+x)>-1});card.hidden=!on;if(on)n++;});
+cards.forEach(function(card){var q=' '+(card.getAttribute('data-q')||'');var on=(!c||card.getAttribute('data-c')===c)&&(!s||card.getAttribute('data-s')===s)&&(!k||card.getAttribute('data-cat')===k)&&w.every(function(x){return q.indexOf(' '+x)>-1});if(nv){var a=card.getAttribute('data-added')||'';on=on&&!!a&&a>=nv}card.hidden=!on;if(on)n++;});
 var msg=(n===tot?'Showing all '+tot+' dealers':'Showing '+n+' of '+tot+' dealers');
 if(c)msg+=' in '+(c==='US'?'the United States':'Canada');if(s)msg+=' — '+stateLabel();
 cnt.textContent=msg;none.hidden=n>0;
 Array.prototype.forEach.call(document.querySelectorAll('#dlegend .dkey'),function(b){b.setAttribute('aria-pressed',(b.getAttribute('data-cat')||'')===k?'true':'false');});
 var u=new URL(location.href);function set(key,val){if(val)u.searchParams.set(key,val);else u.searchParams.delete(key);}
-set('country',c);set('state',s);set('cat',k);set('q',t?inp.value.trim():'');history.replaceState(null,'',u);}
+set('since',nv);set('country',c);set('state',s);set('cat',k);set('q',t?inp.value.trim():'');history.replaceState(null,'',u);}
 var p=new URLSearchParams(location.search);
 if(p.get('country')&&country.querySelector('option[value="'+p.get('country')+'"]'))country.value=p.get('country');
 var st=(p.get('state')||'').toUpperCase();if(st&&state.querySelector('option[value="'+st+'"]'))state.value=st;
 if(p.get('cat')&&cat.querySelector('option[value="'+p.get('cat')+'"]'))cat.value=p.get('cat');
 if(p.get('q'))inp.value=p.get('q');
+var sn=p.get('since');if(nw&&sn&&nw.querySelector('option[value="'+sn.replace(/[^0-9-]/g,'')+'"]'))nw.value=sn;
+if(nw)nw.addEventListener('change',apply);
 country.addEventListener('change',apply);state.addEventListener('change',apply);cat.addEventListener('change',apply);
 var keys=document.querySelectorAll('#dlegend .dkey');keys.forEach(function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-cat');cat.value=(v&&cat.value===v)?'':v;apply();});});
 inp.addEventListener('input',apply);inp.addEventListener('search',apply);apply();})();'''
@@ -133,6 +161,7 @@ ndbody=f'''{NDCSS}<h1>North American Hardwood Dealers</h1>
 <label for="dcountry"><b>Country:</b></label> <select id="dcountry"><option value="">United States and Canada</option><option value="US">United States ({nd_us})</option><option value="CA">Canada ({nd_ca})</option></select>
 <label for="dstate"><b>State / Province:</b></label> <select id="dstate"><option value="">All states and provinces</option>{nd_state_opts}</select>
 <label for="dcat"><b>Type:</b></label> <select id="dcat"><option value="">All types</option>{nd_cat_opts}</select>
+<label for="dnew"><b>New:</b></label> <select id="dnew" title="Show only dealers added on or after a date"><option value="">All</option>{ND_NEW_OPTS}</select>
 <span id="dcount" aria-live="polite">Showing all {len(ND)} dealers</span>
 </div>
 {nd_legend()}
