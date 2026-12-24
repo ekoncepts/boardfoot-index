@@ -587,6 +587,12 @@ write('affiliate-disclosure',info_page('Affiliate Disclosure | BoardFoot Index',
 exec(open("build_suggest_dealer.py", encoding="utf-8").read())
 
 
+# ---- "New" filter: one option per distinct date_added in dealers.csv (newest first), so each weekly batch adds its date automatically ----
+_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+NEW_DATES=sorted({(v.get('date_added') or '').strip() for v in dealers.values() if (v.get('date_added') or '').strip()},reverse=True)
+def _new_label(a):
+  y,m,dd=a.split('-');return f'Added since {_MON[int(m)-1]} {int(dd)}, {y}'
+NEW_OPTS=''.join(f'<option value="{html.escape(a)}">{_new_label(a)}</option>' for a in NEW_DATES)
 def added_on(dn):
   return (dealers.get(dn,{}) or {}).get('date_added','').strip()
 def new_badge(dn):
@@ -629,7 +635,7 @@ def dcard(d):
   links.append(f'<a href="../find-wood/?state={st}">Find wood near {e(d["city"])}</a>')
   sp=sorted(dspecies.get(d['dealer'],()))
   dq=' '.join([nm,d['city'],st,pl]+sp).lower()
-  return (f'<div class="dcard" data-s="{st}" data-q="{e(dq)}"><h3><a href="{e(d["website"])}" rel="noopener">{e(nm)}</a>{new_badge(d["dealer"])}{aff_badge("../") if is_aff(d["dealer"]) else ""}</h3>'
+  return (f'<div class="dcard" data-s="{st}" data-q="{e(dq)}" data-added="{e(added_on(d["dealer"]))}"><h3><a href="{e(d["website"])}" rel="noopener">{e(nm)}</a>{new_badge(d["dealer"])}{aff_badge("../") if is_aff(d["dealer"]) else ""}</h3>'
           f'<p class="d-loc">{e(d["city"])}, {e(pl)} · <b>{n} price{"s" if n!=1 else ""}</b> tracked</p>'
           +(f'<p class="d-sp"><b>Species:</b> {e(", ".join(sp))}</p>' if sp else '')
           +f'<p class="d-addr">{addr}</p>'
@@ -644,18 +650,19 @@ for d in DC:
 dopts=''.join(f'<option value="{st}">{e(place_name(st))} ({sum(1 for d in DC if d["state"]==st)})</option>' for st in dsts)
 DCSS='''<style>.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}.dcard{background:#faf6f0;border:1px solid #e5d8c7;border-radius:8px;padding:.8rem .9rem;font-size:.9rem;overflow-wrap:anywhere}.dcard[hidden]{display:none}.dcard h3{margin:0 0 .3rem;font-size:1.05rem}.dcard h3 a{color:#7a4a1e}.dcard p{margin:.35rem 0}.d-loc{color:#5b4a3a}.d-note{font-size:.82rem;color:#5b4a3a}.d-links a{font-weight:600}.d-src{color:#6b5a4a}#dfilter{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}#dfilter select{margin:0}#dsearch{flex:1 1 16rem;min-width:0;max-width:26rem;margin:0;padding:.45rem .6rem;font:inherit;font-size:1rem;border:1px solid #c9b59c;border-radius:6px;background:#fff}#dsearch:focus{outline:2px solid #7a4a1e;outline-offset:1px}#dcount{font-weight:600}#dnone{background:#faf6f0;border:1px dashed #c9b59c;border-radius:8px;padding:.8rem .9rem;color:#5b4a3a}#dnone[hidden]{display:none}.d-sp{color:#5b4a3a}.d-new{display:inline-block;font-size:.85rem;font-weight:800;letter-spacing:.04em;background:#e8a017;border:1px solid #c78a10;border-radius:4px;padding:.18em .55em;margin-left:.4em;white-space:nowrap;color:#2b2118;vertical-align:middle;text-transform:uppercase}.dcard:has(.d-new){border-color:#e8a017;box-shadow:inset 5px 0 0 #e8a017}@media (max-width:600px){#dsearch{flex-basis:100%;max-width:none}#dstate{max-width:100%}}@media (max-width:900px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.dgrid{grid-template-columns:1fr}}</style>'''
 DJS='''(function(){document.querySelectorAll('.d-new[data-added]').forEach(function(el){var t=Date.parse(el.getAttribute('data-added')+'T00:00:00');if(!isNaN(t)&&(Date.now()-t)/86400000>=7)el.remove();});
-var sel=document.getElementById('dstate'),inp=document.getElementById('dsearch'),cards=document.querySelectorAll('.dcard'),cnt=document.getElementById('dcount'),none=document.getElementById('dnone'),tot=cards.length;
-function apply(){var v=sel.value,t=inp.value.trim().toLowerCase(),w=t?t.split(/\\s+/):[],n=0;
-cards.forEach(function(c){var q=' '+(c.getAttribute('data-q')||''),on=(!v||c.getAttribute('data-s')===v)&&w.every(function(x){return q.indexOf(' '+x)>-1});c.hidden=!on;if(on)n++;});
+var nw=document.getElementById('dnew'),sel=document.getElementById('dstate'),inp=document.getElementById('dsearch'),cards=document.querySelectorAll('.dcard'),cnt=document.getElementById('dcount'),none=document.getElementById('dnone'),tot=cards.length;
+function apply(){var v=sel.value,nv=nw?nw.value:'',t=inp.value.trim().toLowerCase(),w=t?t.split(/\\s+/):[],n=0;
+cards.forEach(function(c){var q=' '+(c.getAttribute('data-q')||''),on=(!v||c.getAttribute('data-s')===v)&&w.every(function(x){return q.indexOf(' '+x)>-1});if(nv){var a=c.getAttribute('data-added')||'';on=on&&!!a&&a>=nv}c.hidden=!on;if(on)n++;});
 cnt.textContent=(n===tot?'Showing all '+tot+' dealers':'Showing '+n+' of '+tot+' dealers')+(v?' in '+sel.options[sel.selectedIndex].text.replace(/ \\(\\d+\\)$/,''):'');
 none.hidden=n>0;
-var u=new URL(location.href);if(v)u.searchParams.set('state',v);else u.searchParams.delete('state');if(t)u.searchParams.set('q',inp.value.trim());else u.searchParams.delete('q');history.replaceState(null,'',u);}
+var u=new URL(location.href);if(nv)u.searchParams.set('since',nv);else u.searchParams.delete('since');if(v)u.searchParams.set('state',v);else u.searchParams.delete('state');if(t)u.searchParams.set('q',inp.value.trim());else u.searchParams.delete('q');history.replaceState(null,'',u);}
 var p=new URLSearchParams(location.search),q=p.get('state');if(q&&sel.querySelector('option[value="'+q.toUpperCase()+'"]'))sel.value=q.toUpperCase();
 if(p.get('q'))inp.value=p.get('q');
-sel.addEventListener('change',apply);inp.addEventListener('input',apply);inp.addEventListener('search',apply);apply();})();'''
+var sn=p.get('since');if(nw&&sn&&nw.querySelector('option[value="'+sn.replace(/[^0-9-]/g,'')+'"]'))nw.value=sn;
+if(nw)nw.addEventListener('change',apply);sel.addEventListener('change',apply);inp.addEventListener('input',apply);inp.addEventListener('search',apply);apply();})();'''
 dbody=f'''{DCSS}<h1>Board-Foot Prices</h1>
 <p>Every lumber dealer whose prices we track: {len(DC)} dealers in {len(dsts)} states and provinces, sorted by state. Addresses, phone numbers, emails and hours are copied only from each dealer&rsquo;s own website; anything a dealer doesn&rsquo;t publish is left out. Hours change, so call ahead before you drive.</p>
-<div class="box" id="dfilter"><input type="search" id="dsearch" placeholder="Search dealers by name, city, or species" autocomplete="off" aria-label="Search dealers by name, city, state, or species"> <label for="dstate"><b>State:</b></label> <select id="dstate"><option value="">All states and provinces</option>{dopts}</select> <span id="dcount" aria-live="polite">Showing all {len(DC)} dealers</span></div>
+<div class="box" id="dfilter"><input type="search" id="dsearch" placeholder="Search dealers by name, city, or species" autocomplete="off" aria-label="Search dealers by name, city, state, or species"> <label for="dstate"><b>State:</b></label> <select id="dstate"><option value="">All states and provinces</option>{dopts}</select> <label for="dnew"><b>New:</b></label> <select id="dnew" title="Show only dealers added on or after a date"><option value="">All</option>{NEW_OPTS}</select> <span id="dcount" aria-live="polite">Showing all {len(DC)} dealers</span></div>
 <p id="dnone" hidden>No dealers match. Try a different spelling, a species like &ldquo;walnut&rdquo;, or set State to &ldquo;All states and provinces&rdquo;.</p>
 <div class="dgrid">{"".join(dcard(d) for d in DC)}</div>
 <p>Looking for a species in a certain thickness? <a href="../find-wood/">Find which dealers carry it near you</a>. Spot a wrong address or phone number? Contact us: {contact_html()}.</p>
@@ -672,6 +679,11 @@ open('robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.x
 nav='<!--SPECIES-->'+'<p><b>Prices by species:</b> '+' · '.join(f'<a href="{slug(s)}-price-per-board-foot/">{s}</a>' for s in species)+'</p><p><b>Prices by state:</b> '+state_links('')+'</p><p><b>Free tools:</b> <a href="board-foot-calculator/">Board foot calculator</a> · <a href="find-wood/">Find this wood (which dealers carry it near you)</a></p>'+HOME_DD+HOME_NA+'<!--/SPECIES-->'
 idx=re.sub(r'<!--SPECIES-->.*?<!--/SPECIES-->','',idx,flags=re.S).replace('<p id="summary"',nav+'<p id="summary"',1)
 pd=sorted({r['dealer'] for r in rows}); 
+# ---- home page "New" filter options (the <select id="newf"> sits next to Ships; its filtering uses dealers.csv date_added in the page script) ----
+idx=re.sub(r'\n?<!--NEWF-->.*?<!--/NEWF-->\n*','',idx,flags=re.S)
+_ship_end='<option value="pickup">Pickup only</option></select></label>'
+assert idx.count(_ship_end)==1,'index.html: Ships filter not found for New filter'
+idx=idx.replace(_ship_end,_ship_end+'\n<!--NEWF--><label>New <select id="newf" title="Show only dealers added on or after a date"><option value="">All</option>'+NEW_OPTS+'</select></label><!--/NEWF-->\n',1)
 blk=f'<!--DEALERS--><details class="box" style="margin:1.2rem 0"><summary style="cursor:pointer;font-weight:700;font-size:1.1rem;color:#7a4a1e">Do these dealers ship? (all {len(pd)} dealers)</summary>'+ship_info_table(pd,'')+SHIPNOTE+'</details><!--/DEALERS-->'
 idx=re.sub(r'<!--DEALERS-->.*?<!--/DEALERS-->',lambda m:blk,idx,flags=re.S)
 idx=re.sub(r'<!--FOOTER-->.*?<!--/FOOTER-->','',idx,flags=re.S).replace('</body>','<!--FOOTER-->'+footer('')+'<!--/FOOTER--></body>')
